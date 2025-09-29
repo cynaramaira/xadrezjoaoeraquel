@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xadrez Político: Lyra vs Campos - Jamildo</title>
+    <style>
+        :root {
+            --laranja-jamildo: #f83d03;
+            --azul-jamildo: #024796;
+            --branco: #ffffff;
+            --cinza-claro: #f5f5f5;
+            --cinza-escuro: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--azul-jamildo) 0%, #001a33 100%);
+            color: var(--branco);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .logo {
+            width: 175px;
+            height: 40px;
+            background-image: url('https://jamildo.com/media/uploads/brancologojamildo_6xe6mA0.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .titulo {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .titulo h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .titulo p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .tabuleiro-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 1;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .tabuleiro {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--cinza-escuro);
+            position: relative;
+        }
+
+        .casa {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .casa-clara {
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .casa-escura {
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .peca {
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 5px;
+        }
+
+        .peca:hover {
+            transform: scale(1.1);
+        }
+
+        .peca-lyra {
+            background: linear-gradient(135deg, var(--azul-jamildo) 0%, #001a33 100%);
+            color: white;
+        }
+
+        .peca-campos {
+            background: linear-gradient(135deg, var(--laranja-jamildo) 0%, #c43200 100%);
+            color: white;
+        }
+
+        .peca-mista {
+            background: linear-gradient(90deg, var(--azul-jamildo) 0%, var(--laranja-jamildo) 100%);
+            color: white;
+        }
+
+        .marcador {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: gold;
+            z-index: 10;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .info-painel {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .info-painel h2 {
+            color: var(--laranja-jamildo);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .info-painel p {
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .controles {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--laranja-jamildo) 0%, #c43200 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .legenda {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .item-legenda {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .cor-legenda {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+
+        .lyra-legenda {
+            background: var(--azul-jamildo);
+        }
+
+        .campos-legenda {
+            background: var(--laranja-jamildo);
+        }
+
+        .mista-legenda {
+            background: linear-gradient(90deg, var(--azul-jamildo) 0%, var(--laranja-jamildo) 100%);
+        }
+
+        .destaque {
+            color: var(--laranja-jamildo);
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 600px) {
+            .titulo h1 {
+                font-size: 1.5rem;
+            }
+            
+            .peca {
+                font-size: 0.6rem;
+            }
+            
+            .btn {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="https://jamildo.com" target="_blank">
+                <div class="logo"></div>
+            </a>
+        </header>
+
+        <div class="titulo">
+            <h1>Xadrez Político: Lyra vs Campos</h1>
+            <p>A disputa pelo governo de Pernambuco em 2026</p>
+        </div>
+
+        <div class="tabuleiro-container">
+            <div class="tabuleiro" id="tabuleiro">
+                <!-- O tabuleiro será gerado via JavaScript -->
+            </div>
+        </div>
+
+        <div class="info-painel">
+            <h2>Movimento <span id="numero-movimento">1</span>: <span id="titulo-movimento">Abertura</span></h2>
+            <p id="descricao-movimento">A disputa pelo governo de Pernambuco em 2026 começa a se desenhar. Raquel Lyra (PSD) e João Campos (PSB) iniciam suas mobilizações.</p>
+        </div>
+
+        <div class="controles">
+            <button id="btn-anterior" class="btn" disabled>Anterior</button>
+            <button id="btn-proximo" class="btn">Próximo Movimento</button>
+        </div>
+
+        <div class="legenda">
+            <div class="item-legenda">
+                <div class="cor-legenda lyra-legenda"></div>
+                <span>Raquel Lyra</span>
+            </div>
+            <div class="item-legenda">
+                <div class="cor-legenda campos-legenda"></div>
+                <span>João Campos</span>
+            </div>
+            <div class="item-legenda">
+                <div class="cor-legenda mista-legenda"></div>
+                <span>Dissidência</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Fonte: Jamildo - Confira o Podcast do Jamildo e outros vídeos em Jamildo.com</p>
+        </div>
+    </div>
+
+    <script>
+        // Dados da narrativa
+        const movimentos = [
+            {
+                titulo: "Abertura",
+                descricao: "Pouco mais de um ano até o primeiro turno das eleições de 2026, a governadora Raquel Lyra (PSD) e o prefeito João Campos (PSB) começaram a acelerar as mobilizações para o embate pelo Governo de Pernambuco.",
+                pecas: [
+                    { tipo: "lyra", nome: "Raquel Lyra", x: 3, y: 7 },
+                    { tipo: "campos", nome: "João Campos", x: 4, y: 0 },
+                    { tipo: "lyra", nome: "70 prefeitos", x: 2, y: 6 },
+                    { tipo: "campos", nome: "Base aliada", x: 5, y: 1 }
+                ]
+            },
+            {
+                titulo: "Primeiro movimento de Campos",
+                descricao: "João Campos consegue o apoio do Prefeito de Xexéu, Thiago de Miel, do PSD de Raquel Lyra. É a primeira 'perda' da governadora desde que conseguiu 70 prefeitos em sua legenda.",
+                pecas: [
+                    { tipo: "lyra", nome: "Raquel Lyra", x: 3, y: 7 },
+                    { tipo: "campos", nome: "João Campos", x: 4, y: 0 },
+                    { tipo: "lyra", nome: "70 prefeitos", x: 2, y: 6 },
+                    { tipo: "campos", nome: "Base aliada", x: 5, y: 1 },
+                    { tipo: "mista", nome: "Thiago de Miel", x: 3, y: 6, marcador: true }
+                ]
+            },
+            {
+                titulo: "Resposta de Lyra",
+                descricao: "Em resposta, Raquel Lyra anuncia a filiação do prefeito Zé Martins, da cidade de João Alfredo, que até então estava no PSB. A governadora afirma que seria um reforço para o time do PSD.",
+                pecas: [
+                    { tipo: "lyra", nome: "Raquel Lyra", x: 3, y: 7 },
+                    { tipo: "campos", nome: "João Campos", x: 4, y: 0 },
+                    { tipo: "lyra", nome: "70 prefeitos", x: 2, y: 6 },
+                    { tipo: "campos", nome: "Base aliada", x: 5, y: 1 },
+                    { tipo: "mista", nome: "Thiago de Miel", x: 3, y: 6 },
+                    { tipo: "mista", nome: "Zé Martins", x: 4, y: 1, marcador: true }
+                ]
+            },
+            {
+                titulo: "Mais apoios para Lyra",
+                descricao: "Raquel Lyra chega a oito prefeitos do PSB captados para o PSD: Nego do Mercado (Capoeiras), Gilberto Ribeiro (Flores), Corrinha de Geomarco (Dormentes), Camila Souza (Iati), Lidonaldo da Farinha (Frei Miguelinho), Juarez da Banana (Machados) e Dr. Evaldo Bezerra (Mirandiba).",
+                pecas: [
+                    { tipo: "lyra", nome: "Raquel Lyra", x: 3, y: 7 },
+                    { tipo: "campos", nome: "João Campos", x: 4, y: 0 },
+                    { tipo: "lyra", nome: "70 prefeitos", x: 2, y: 6 },
+                    { tipo: "campos", nome: "Base aliada", x: 5, y: 1 },
+                    { tipo: "mista", nome: "Thiago de Miel", x: 3, y: 6 },
+                    { tipo: "mista", nome: "Zé Martins", x: 4, y: 1 },
+                    { tipo: "lyra", nome: "+7 prefeitos", x: 1, y: 6, marcador: true }
+                ]
+            },
+            {
+                titulo: "Dissidências nos Republicanos",
+                descricao: "O prefeito de São José do Egito, Fredson Brito (Republicanos), partido que oficialmente apoia João Campos, se declara um 'soldado' de Raquel Lyra. O gestor de Camaragibe, Diego Cabral (Republicanos), também declara apoio para a governadora.",
+                pecas: [
+                    { tipo: "lyra", nome: "Raquel Lyra", x: 3, y: 7 },
+                    { tipo: "campos", nome: "João Campos", x: 4, y: 0 },
+                    { tipo: "lyra", nome: "70 prefeitos", x: 2, y: 6 },
+                    { tipo: "campos", nome: "Base aliada", x: 5, y: 1 },
+                    { tipo: "mista", nome: "Thiago de Miel", x: 3, y: 6 },
+                    { tipo: "mista", nome: "Zé Martins", x: 4, y: 1 },
+                    { tipo: "lyra", nome: "+7 prefeitos", x: 1, y: 6 },
+                    { tipo: "mista", nome: "Fredson Brito", x: 5, y: 2, marcador: true },
+                    { tipo: "mista", nome: "Diego Cabral", x: 6, y: 2 }
+                ]
+            },
+            {
+                titulo: "Resposta de Campos",
+                descricao: "Como resposta, Carrapicho Honorato, prefeito de Tamandaré (Republicanos), anuncia apoio a João Campos, citando a relação do município com os familiares do prefeito do Recife.",
+                pecas: [
+                    { tipo: "lyra", nome: "Raquel Lyra", x: 3, y: 7 },
+                    { tipo: "campos", nome: "João Campos", x: 4, y: 0 },
+                    { tipo: "lyra", nome: "70 prefeitos", x: 2, y: 6 },
+                    { tipo: "campos", nome: "Base aliada", x: 5, y: 1 },
+                    { tipo: "mista", nome: "Thiago de Miel", x: 3, y: 6 },
+                    { tipo: "mista", nome: "Zé Martins", x: 4, y: 1 },
+                    { tipo: "lyra", nome: "+7 prefeitos", x: 1, y: 6 },
+                    { tipo: "mista", nome: "Fredson Brito", x: 5, y: 2 },
+                    { tipo: "mista", nome: "Diego Cabral", x: 6, y: 2 },
+                    { tipo: "mista", nome: "Carrapicho", x: 3, y: 1, marcador: true }
+                ]
+            },
+            {
+                titulo: "PP de Goiana",
+                descricao: "O PP de Goiana, partido da base de Raquel Lyra, faz gestos a João Campos, como a presença do prefeito do Recife na posse de Marcílio Régio.",
+                pecas: [
+                    { tipo: "lyra", nome: "Raquel Lyra", x: 3, y: 7 },
+                    { tipo: "campos", nome: "João Campos", x: 4, y: 0 },
+                    { tipo: "lyra", nome: "70 prefeitos", x: 2, y: 6 },
+                    { tipo: "campos", nome: "Base aliada", x: 5, y: 1 },
+                    { tipo: "mista", nome: "Thiago de Miel", x: 3, y: 6 },
+                    { tipo: "mista", nome: "Zé Martins", x: 4, y: 1 },
+                    { tipo: "lyra", nome: "+7 prefeitos", x: 1, y: 6 },
+                    { tipo: "mista", nome: "Fredson Brito", x: 5, y: 2 },
+                    { tipo: "mista", nome: "Diego Cabral", x: 6, y: 2 },
+                    { tipo: "mista", nome: "Carrapicho", x: 3, y: 1 },
+                    { tipo: "mista", nome: "Marcílio Régio", x: 2, y: 7, marcador: true }
+                ]
+            }
+        ];
+
+        // Estado atual
+        let movimentoAtual = 0;
+
+        // Elementos DOM
+        const tabuleiro = document.getElementById('tabuleiro');
+        const numeroMovimento = document.getElementById('numero-movimento');
+        const tituloMovimento = document.getElementById('titulo-movimento');
+        const descricaoMovimento = document.getElementById('descricao-movimento');
+        const btnAnterior = document.getElementById('btn-anterior');
+        const btnProximo = document.getElementById('btn-proximo');
+
+        // Inicializar tabuleiro
+        function inicializarTabuleiro() {
+            tabuleiro.innerHTML = '';
+            
+            // Criar casas do tabuleiro
+            for (let linha = 0; linha < 8; linha++) {
+                for (let coluna = 0; coluna < 8; coluna++) {
+                    const casa = document.createElement('div');
+                    casa.className = `casa ${(linha + coluna) % 2 === 0 ? 'casa-clara' : 'casa-escura'}`;
+                    casa.dataset.linha = linha;
+                    casa.dataset.coluna = coluna;
+                    tabuleiro.appendChild(casa);
+                }
+            }
+            
+            atualizarTabuleiro();
+        }
+
+        // Atualizar tabuleiro com base no movimento atual
+        function atualizarTabuleiro() {
+            // Limpar peças anteriores
+            document.querySelectorAll('.peca, .marcador').forEach(el => el.remove());
+            
+            const movimento = movimentos[movimentoAtual];
+            
+            // Adicionar peças atuais
+            movimento.pecas.forEach(peca => {
+                const casa = document.querySelector(`.casa[data-linha="${peca.y}"][data-coluna="${peca.x}"]`);
+                if (casa) {
+                    const elementoPeca = document.createElement('div');
+                    elementoPeca.className = `peca peca-${peca.tipo}`;
+                    elementoPeca.textContent = peca.nome;
+                    casa.appendChild(elementoPeca);
+                    
+                    // Adicionar marcador se necessário
+                    if (peca.marcador) {
+                        const marcador = document.createElement('div');
+                        marcador.className = 'marcador';
+                        casa.appendChild(marcador);
+                    }
+                }
+            });
+            
+            // Atualizar informações do movimento
+            numeroMovimento.textContent = movimentoAtual + 1;
+            tituloMovimento.textContent = movimento.titulo;
+            descricaoMovimento.textContent = movimento.descricao;
+            
+            // Atualizar estado dos botões
+            btnAnterior.disabled = movimentoAtual === 0;
+            btnProximo.disabled = movimentoAtual === movimentos.length - 1;
+        }
+
+        // Event listeners para os botões
+        btnAnterior.addEventListener('click', () => {
+            if (movimentoAtual > 0) {
+                movimentoAtual--;
+                atualizarTabuleiro();
+            }
+        });
+
+        btnProximo.addEventListener('click', () => {
+            if (movimentoAtual < movimentos.length - 1) {
+                movimentoAtual++;
+                atualizarTabuleiro();
+            }
+        });
+
+        // Inicializar a aplicação
+        inicializarTabuleiro();
+    </script>
+</body>
+</html>
+
+
